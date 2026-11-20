@@ -23,3 +23,9 @@
 
 
 
+\# Data Profiling
+
+
+
+Fortunately, we have unique rows due to request IDs having no duplicates nor NaN values. There were a couple empty columns, some missing resolution dates and broader service classifications. These resolution dates, upon further investigation, showed that they primarily came from open, in-progress, and canceled duplicate records. Looking at expected completion windows per service type showed wide variation with Tree Planting expected window being 710 days. Looking more closely at service codes, only 4 had multiple descriptions, while 23 had no non-missing broader classification.
+
