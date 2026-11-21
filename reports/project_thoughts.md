@@ -1,16 +1,16 @@
-\# DC 311 Project Analysis
+# DC 311 Project Analysis
 
 
 
-\## Primary Question
+## Primary Question
 
 
 
-\*Which service categories experience the greatest delays or overdue backlogs?\*
+*Which service categories experience the greatest delays or overdue backlogs?\*
 
 
 
-\### Additional Questions
+### Additional Questions
 
 
 
@@ -23,7 +23,7 @@
 
 
 
-\# Data Profiling
+# Data Profiling
 
 
 
