@@ -73,12 +73,11 @@ sense given a service can't be closed if it's still open/in-progress. We also no
 
 # %%
 # Date validation
-df["ADDDATE"] = pd.to_datetime(df["ADDDATE"],errors="coerce")
-print(df["ADDDATE"].isna().sum()) # 0 missing values
-df["RESOLUTIONDATE"] = pd.to_datetime(df["RESOLUTIONDATE"],errors="coerce")
-print(df["RESOLUTIONDATE"].isna().sum()) # 3380 missing values
-df["SERVICEDUEDATE"] = pd.to_datetime(df["SERVICEDUEDATE"],errors="coerce")
-print(df["SERVICEDUEDATE"].isna().sum()) # 14 missing values
+date_columns = ["ADDDATE", "RESOLUTIONDATE", "SERVICEDUEDATE"]
+
+for time in date_columns:
+    missing_before = df[time].isna().sum()
+    df[time] = pd.to_datetime(df[time], errors="coerce")
 
 # Check if there are add dates that are ahead of due dates
 invalid_dates = (df["SERVICEDUEDATE"] < df["ADDDATE"])
@@ -86,9 +85,19 @@ invalid_dates2 = (df["RESOLUTIONDATE"] < df["ADDDATE"])
 print("Due dates before add date: ", invalid_dates.sum())
 print("Resolution dates before add date: ", invalid_dates2.sum())
 
+# Convert to EST
+for time in date_columns:
+    df[time] = df[time].dt.tz_convert("America/New_York")
+
+# %%
 
 print(df[["ADDDATE","RESOLUTIONDATE", "SERVICEDUEDATE"]].agg(["min","max"]))
 """ Service due date to December 12th, 2027!"""
+
+""" Noticed ADDDATE and SERVICEORDERDATE had exact values so I checked if it was true for all rows and it was since the output below was a empty dataframe."""
+df.loc[df["ADDDATE"] != df["SERVICEORDERDATE"], ["ADDDATE","SERVICEORDERDATE"]]
+
+
 # %%
 expected_days = (df["SERVICEDUEDATE"] - df["ADDDATE"]).dt.total_seconds() / 86400
 print(expected_days.describe())
@@ -96,7 +105,11 @@ print(expected_days.describe())
 # Noticed that mean is significantly above the median (7), so it's possible we're dealing with a right-skewed data.
 expected_days_by_service = (expected_days).groupby(df["SERVICECODEDESCRIPTION"]).mean().sort_values(ascending=False)
 print(expected_days_by_service)
-# 
+
+# Create column for Closed Requests for how long it took to close (days)
+df["days_took"] = (df["RESOLUTIONDATE"] - df["ADDDATE"]).dt.total_seconds() / 86400
+print(df["days_took"].describe())
+
 
 # %%
 
@@ -133,3 +146,24 @@ print(missing_types["SERVICECODEDESCRIPTION"].value_counts().head(25))
 
 group_mapping = (df.groupby("SERVICECODE")["SERVICETYPECODEDESCRIPTION"].nunique(dropna=True))
 print(group_mapping.value_counts())
+
+# %%
+
+# Ward Check
+print("# of NaN values: ", df["WARD"].isna().sum())
+df.loc[df["WARD"].isna(),:]
+
+# %%
+
+# Overdue Flag (ad-hoc) to see if overdue definition (resolutionduedate - due date) works
+set_value = df["RESOLUTIONDATE"].max()
+has_due_date = df[df["SERVICEDUEDATE"].notna()].copy()
+has_due_date["OVERDUE"] = has_due_date["RESOLUTIONDATE"].fillna(set_value) > has_due_date["SERVICEDUEDATE"]
+print("Overall OVERDUE rate: ", has_due_date["OVERDUE"].mean())
+
+#%%
+
+# Sensistivity Check
+excluded = has_due_date["SERVICEORDERSTATUS"].str.contains("Duplicate|Transferred|Canceled")
+print(has_due_date["OVERDUE"].mean(), has_due_date.loc[~excluded, "OVERDUE"].mean())
+
