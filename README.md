@@ -1,8 +1,8 @@
-\# DC 311 City Service Performance Analysis
+# DC 311 City Service Performance Analysis
 
 
 
-\## Main Objectives
+## Main Objectives
 
 
 
@@ -10,7 +10,7 @@ The primary motive is to analyze DC 311 service request data for 2025 to identif
 
 
 
-\## Data Source
+## Data Source
 
 
 
@@ -18,7 +18,7 @@ Retrieved CSV file from Data.Gov that originally comes from the DC's 311 service
 
 
 
-\## Tools Used
+## Tools Used
 
 
 
@@ -29,7 +29,7 @@ Retrieved CSV file from Data.Gov that originally comes from the DC's 311 service
 
 
 
-\## Project Status
+## Project Status
 
 
 
