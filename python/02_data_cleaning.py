@@ -18,7 +18,7 @@ dc311 = df.copy()
 # %%
 """ Removing columns that have a) empty values across rows and b) columns that don't serve a purpose for the current project"""
 dc311 = dc311.dropna(axis=1, how="all").drop(columns=["X","Y","CITY","STATE","SERVICEORDERDATE","SERVICECALLCOUNT","GLOBALID","OBJECTID",
-                                                      "XCOORD","YCOORD"])
+                                                      "XCOORD","YCOORD","DETAILS","MARADDRESSREPOSITORYID"])
 
 date_columns = ["ADDDATE", "RESOLUTIONDATE", "SERVICEDUEDATE"]
 
