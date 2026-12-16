@@ -1,6 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-Created on Fri Nov 20 23:21:24 2026
+02_data_cleaning.py
+
+This file is to clean the raw DC 311 2025 data based on what I found in 01_data_profiling.py and export a file that MySQL and
+Power BI can read. I mainly dropped empty/unneeded columns, converted dates from UTC to Eastern time,
+fixed inconsistent labels, removed Test/Sample requests and added the day and flag columns used in the analysis
+(actual_days, planned_days, has_resolution_date, special_status, overdue). The assertions made at the end check the output
+before it's exported.
 
 @author: brand
 """
@@ -22,7 +28,7 @@ dc311 = dc311.dropna(axis=1, how="all").drop(columns=["X","Y","CITY","STATE","SE
 
 date_columns = ["ADDDATE", "RESOLUTIONDATE", "SERVICEDUEDATE"]
 
-# Coverting UTC timestamps to American/New_York EST
+# Converting UTC timestamps to American/New_York EST
 for time in date_columns:
     missing_before = dc311[time].isna().sum()
     dc311[time] = pd.to_datetime(dc311[time], errors="coerce", utc = True).dt.tz_convert("America/New_York")
@@ -34,7 +40,7 @@ dc311["SERVICEORDERSTATUS"]=dc311["SERVICEORDERSTATUS"].replace("In Progress", "
 assert "In Progress" not in dc311["SERVICEORDERSTATUS"].unique()
 
 # %%
- 
+# Days from request to resolution (actual) and from request to due date (planned)
 dc311["actual_days"] = (dc311["RESOLUTIONDATE"] - dc311["ADDDATE"]).dt.total_seconds() / 86400
 dc311["planned_days"] = (dc311["SERVICEDUEDATE"] - dc311["ADDDATE"]).dt.total_seconds() / 86400
 
@@ -48,7 +54,9 @@ dc311["has_resolution_date"] = dc311["RESOLUTIONDATE"].notna()
 dc311["special_status"] = dc311["SERVICEORDERSTATUS"].str.contains("Duplicate|Transferred|Canceled")
 
 # %%
-
+""" Overdue flag: It's 1 if the request closed after its due date, or is still open and past its due date. Open requests
+are based on the latest resolution date in the data (Nov 13, 2026), which works as the date the data was pulled from.
+Requests without a due date get NA since there's nothing to compare it against. """
 set_value = dc311["RESOLUTIONDATE"].max()
 end_date = dc311["RESOLUTIONDATE"].fillna(set_value)
 dc311["OVERDUE"] = (end_date > dc311["SERVICEDUEDATE"]).astype("boolean")
@@ -88,7 +96,7 @@ dc311["service_label"] = dc311["SERVICECODE"].map(label_per_code)
 
 assert dc311.groupby("SERVICECODE")["service_label"].nunique().max() == 1
 # %%
-# Current Assertions to check if output is expected
+# Assertions to check if the output is expected
 assert len(dc311) == len(df) - len(test_samp_desc)
 assert dc311["SERVICEREQUESTID"].is_unique
 assert dc311.loc[dc311["SERVICEORDERSTATUS"].str.startswith("Closed"),"RESOLUTIONDATE"].notna().all()
@@ -99,7 +107,7 @@ assert dc311["ADDDATE"].notna().all()
 assert not (dc311["actual_days"].dropna() < 0).any()
 assert not (dc311["planned_days"].dropna() < 0).any()
 # %%
-# Export cleaned file to SQL
+# Export cleaned file to mySQL
 output_dir = project_directory / "data" / "processed"
 output_dir.mkdir(parents=True, exist_ok=True)
 
