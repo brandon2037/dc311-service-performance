@@ -114,20 +114,20 @@ SELECT MONTH(adddate) as month_num, MONTHNAME(adddate) as month_name, COUNT(*) a
        ROUND(COUNT(*) / COUNT(DISTINCT DATE(adddate))) as requests_per_day, 
        ROUND(AVG(overdue)*100,1) as overdue_pct
 FROM service_requests GROUP BY month_num, month_name ORDER BY month_num;
--- Highest requests per day are concentrated in July (1454). 
--- The lowest pct_total is in December and more broadly the last two months of 2025 (November: 955 and December: 849).  
+-- Highest requests per day are concentrated in July (1455). 
+-- The lowest requests per day is in December and more broadly the last two months of 2025 (November: 955 and December: 849).  
 -- Overdue rate is heavily concentrated in January and points to a seasonal trend. 
 -- There's an additional increase in the end of the year (Oct-Dec).
 
 -- Top 5 in each summer month (Jun-Aug):
-WITH monthly_cts as (SELECT organization_label, service_label, MONTH(adddate) as month_num, MONTHNAME(adddate) as month_name,
+WITH monthly_cts as (SELECT organization_label, service_label, MONTH(adddate) as month_num, 
 MONTHNAME(adddate) as month_name, COUNT(adddate) as total_ct FROM service_requests 
 WHERE MONTH(adddate) IN (6,7,8) GROUP BY organization_label, service_label, month_num, month_name),
 pct_services_month as (SELECT organization_label, service_label, month_num, month_name, total_ct, 
 ROUND(total_ct * 100 / SUM(total_ct) OVER (PARTITION BY month_name), 2) as pct_rel_month, 
 ROW_NUMBER() OVER (PARTITION BY month_name ORDER BY total_ct DESC) as rn FROM monthly_cts)
 SELECT organizational_label, service_label, month_name, total_ct, pct_rel_month, rn FROM pct_services_month 
-WHERE pct_rel_month > 1 AND rn <= 5 ORDER BY month_name DESC;
+WHERE pct_rel_month > 1 AND rn <= 5 ORDER BY month_name, rn;
 
 -- Checks: 
 -- Check 1: Noticed all overdue Neighborhood Clean-Up requests closed in November, 2026 (end of collection),
@@ -138,7 +138,7 @@ FROM service_requests
 WHERE service_label = 'Neighborhood Clean-Up' AND has_resolution_date = 1 AND overdue = 1
 GROUP BY closed_month ORDER BY closed_month;
 -- Only 5 late requests, which all closed in Nov 2026. The 532 average depends on only 5 requests so it's not
--- a reliable measure to provide. As a result, severity uses median and 50 +< count request condition instead.alter
+-- a reliable measure to provide. As a result, severity uses median and 50 +< count request condition instead.
 
 -- Check 2: January overdue spike
 -- Is the 33% Jan spike because of the increase in requests that month?

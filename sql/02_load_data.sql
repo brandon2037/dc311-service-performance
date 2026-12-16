@@ -16,7 +16,7 @@ IGNORE 1 LINES
 SET adddate = NULLIF(@adddate, ''),
     resolutiondate = NULLIF(@resolutiondate, ''),
     serviceduedate = NULLIF(@serviceduedate, ''),
-    ward = NULLIF(@ward = ''),
+    ward = NULLIF(@ward, ''),
     latitude = NULLIF(@latitude, ''),
     longitude = NULLIF(@longitude, ''),
     actual_days = NULLIF(@actual_days, ''),
