@@ -102,3 +102,9 @@ pct_services_month as (SELECT organization_label, service_label, month_name, tot
 ROUND(total_ct * 100 / SUM(total_ct) OVER (PARTITION BY month_name), 2) as pct_rel_month, ROW_NUMBER() OVER (PARTITION BY month_name ORDER BY total_ct DESC) as rn FROM monthly_cts)
 SELECT * FROM pct_services_month WHERE pct_rel_month > 1 AND rn <= 5 ORDER BY month_name DESC;
 -- * Change serv_month to a more readible Monthly column character (i.e., June, July, August)
+
+-- Noticed all overdue Neighborhood Clean-Up requests closed in November, 2026 (end of collection)
+SELECT DATE_FORMAT(resolutiondate, '%Y-%m') as closed_month, COUNT(*) as late_closed
+FROM service_requests
+WHERE service_label = 'Neighborhood Clean-Up' AND has_resolution_date = 1 AND overdue = 1
+GROUP BY closed_month ORDER BY closed_month;

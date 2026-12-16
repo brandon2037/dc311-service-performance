@@ -25,3 +25,4 @@ CREATE TABLE service_requests (
     organization_label VARCHAR(50),
     service_label TEXT
 );
+
