@@ -1,5 +1,9 @@
+-- Created the dc311 database and an empty service_requests table that matches the columns in to make it easier to import the csv file.
+
 CREATE DATABASE IF NOT EXISTS dc311;
 USE dc311;
+
+DROP TABLE IF EXISTS service_requests;
 
 CREATE TABLE service_requests (
     servicerequestid VARCHAR(50) PRIMARY KEY,
@@ -25,4 +29,3 @@ CREATE TABLE service_requests (
     organization_label VARCHAR(50),
     service_label TEXT
 );
-
